@@ -1,6 +1,5 @@
 import os
 from pathlib import Path
-
 from dotenv import load_dotenv
 from langchain_core.messages import SystemMessage
 from langchain_groq import ChatGroq
@@ -37,7 +36,7 @@ If a tool is relevant, call it instead of answering from memory. If no tool is n
 # ==========================================
 
 llm = ChatGroq(
-    model="llama-3.3-70b-versatile",
+    model="qwen/qwen3.6-27b",
     api_key=groq_api_key,
     temperature=0,
 )

@@ -9,6 +9,7 @@ from backend.services.message_service import (
     get_recent_messages_by_user,
 )
 from backend.models.message import Message
+from backend.services.cache_service import get_cached_answer, set_cached_answer
 
 
 
@@ -50,6 +51,13 @@ async def run_agent(
         HumanMessage(content=query)
     )
 
+        # --- cache check ---
+    cached_answer = await get_cached_answer(query, previous_messages)
+    if cached_answer:
+        await create_message(Message(user_id=user_id, role="user", content=query))
+        await create_message(Message(user_id=user_id, role="assistant", content=cached_answer))
+        return {"answer": cached_answer}
+
     state = {
         "user_query": query,
         "messages": langchain_messages,
@@ -84,6 +92,8 @@ async def run_agent(
             content=final_answer,
         )
     )
+
+    await set_cached_answer(query, previous_messages,final_answer)
 
     return {
         "answer": final_answer,

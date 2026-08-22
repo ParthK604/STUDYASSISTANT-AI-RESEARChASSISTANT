@@ -39,3 +39,5 @@ rich
 pytest
 
 langchain_google_genai
+
+redis
