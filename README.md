@@ -82,8 +82,8 @@ Max iterations: 5 (hard stop prevents infinite loops)
 | Layer | Technology |
 |---|---|
 | Agent Orchestration | LangGraph |
-| LLM | Groq (llama3-8b-8192) |
-| Embeddings | Sentence Transformers (all-MiniLM-L6-v2) |
+| LLM | Groq (qwen/qwen3.6-27b) |
+| Embeddings | Sentence Transformers (qwen) |
 | Vector Store | Pinecone |
 | Web Search Tool | Tavily API |
 | Backend | FastAPI |
