@@ -37,6 +37,16 @@ async def get_documents_by_user(
     return documents
 
 
+async def get_document_namespace(user_id: str) -> str:
+    documents = await get_documents_by_user(user_id)
+    document_ids = sorted(
+        document["document_id"]
+        for document in documents
+        if document.get("document_id")
+    )
+    return ",".join(document_ids) or "no_documents"
+
+
 async def delete_document(
     document_id: str,
 ) -> bool:

@@ -11,6 +11,7 @@ class AgentState(TypedDict):
     """
 
     user_query: str
+    user_id: str
 
     messages: Annotated[list[BaseMessage], add_messages]
 

@@ -1,4 +1,7 @@
+from typing import Annotated
+
 from langchain_core.tools import tool
+from langgraph.prebuilt import InjectedState
 
 from backend.rag.embeddings import EmbeddingService
 from backend.rag.retriever import RAGRetriever
@@ -17,7 +20,7 @@ retriever = RAGRetriever(
 @tool
 def rag_tool(
     query: str,
-    user_id: str = "default_user",
+    user_id: Annotated[str, InjectedState("user_id")],
 ) -> str:
     """
     Search uploaded documents using semantic search.

@@ -24,13 +24,19 @@ export async function getConversation(userId) {
   return request(`/messages?user_id=${encodeURIComponent(userId)}`);
 }
 
-export async function queryAgent({ userId, question }) {
+export async function queryAgent({ userId, question, documentNamespace }) {
   return request("/query", {
     method: "POST",
     headers: {
       "Content-Type": "application/json",
     },
-    body: JSON.stringify({ user_id: userId, question }),
+    body: JSON.stringify({
+      user_id: userId,
+      question,
+      ...(documentNamespace
+        ? { document_namespace: documentNamespace }
+        : {}),
+    }),
   });
 }
 

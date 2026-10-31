@@ -271,9 +271,10 @@ MongoDB stores document metadata
 
 Similar queries within a session return cached responses instantly without hitting the Groq or Tavily APIs —
 
-```python
-cache_key = hash(user_id + query + doc_namespace)
-```
+Cache keys include the user ID, normalized question, and document namespace/context.
+The namespace can be supplied as `document_namespace` in `/query`; it defaults to
+`user_documents`. Cache entries expire after one hour by default, configurable with
+`CACHE_TTL_SECONDS`.
 
 Reduces API costs and latency significantly for repeated or similar queries.
 

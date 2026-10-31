@@ -16,9 +16,17 @@ from backend.services.cache_service import get_cached_answer, set_cached_answer
 async def run_agent(
     user_id: str,
     query: str,
+    document_namespace: str = "user_documents",
 ) -> dict:
-    
-    
+    cached_answer = await get_cached_answer(
+        user_id=user_id,
+        query=query,
+        document_namespace=document_namespace,
+    )
+    if cached_answer is not None:
+        await create_message(Message(user_id=user_id, role="user", content=query))
+        await create_message(Message(user_id=user_id, role="assistant", content=cached_answer))
+        return {"answer": cached_answer}
 
     previous_messages = (
         await get_recent_messages_by_user(
@@ -51,15 +59,9 @@ async def run_agent(
         HumanMessage(content=query)
     )
 
-        # --- cache check ---
-    cached_answer = await get_cached_answer(query, previous_messages)
-    if cached_answer:
-        await create_message(Message(user_id=user_id, role="user", content=query))
-        await create_message(Message(user_id=user_id, role="assistant", content=cached_answer))
-        return {"answer": cached_answer}
-
     state = {
         "user_query": query,
+        "user_id": user_id,
         "messages": langchain_messages,
         "tool_calls": [],
         "tool_results": [],
@@ -93,7 +95,12 @@ async def run_agent(
         )
     )
 
-    await set_cached_answer(query, previous_messages,final_answer)
+    await set_cached_answer(
+        user_id=user_id,
+        query=query,
+        answer=final_answer,
+        document_namespace=document_namespace,
+    )
 
     return {
         "answer": final_answer,

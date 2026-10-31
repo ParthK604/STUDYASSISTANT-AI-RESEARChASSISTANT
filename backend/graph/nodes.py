@@ -36,7 +36,7 @@ If a tool is relevant, call it instead of answering from memory. If no tool is n
 # ==========================================
 
 llm = ChatGroq(
-    model="qwen/qwen3.6-27b",
+    model="qwen/qwen3.8-27b",
     api_key=groq_api_key,
     temperature=0,
 )

@@ -17,7 +17,7 @@ class LLMService:
 
         self.llm = ChatGroq(
             groq_api_key=groq_api_key,
-            model_name="qwen/qwen3.6-27b",
+            model_name="qwen/qwen3.8-27b",
             temperature=0.1,
             max_tokens=1000,
         )
