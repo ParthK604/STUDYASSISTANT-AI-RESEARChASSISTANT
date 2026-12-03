@@ -10,6 +10,26 @@ from backend.services.message_service import (
 )
 from backend.models.message import Message
 from backend.services.cache_service import get_cached_answer, set_cached_answer
+from backend.guardrails.guardrail_service import (
+    validate_agent_input,
+    validate_agent_output,
+)
+
+
+UNSAFE_REQUEST_MESSAGE = (
+    "I can't help with that request because it may be unsafe. "
+    "Please rephrase it for a safe, educational purpose."
+)
+INVALID_REQUEST_MESSAGE = "I couldn't process that request: {}"
+INVALID_RESPONSE_MESSAGE = (
+    "I couldn't provide a response that passed safety validation. "
+    "Please try rephrasing your request."
+)
+
+
+async def _save_exchange(user_id: str, query: str, answer: str) -> None:
+    await create_message(Message(user_id=user_id, role="user", content=query))
+    await create_message(Message(user_id=user_id, role="assistant", content=answer))
 
 
 
@@ -18,14 +38,26 @@ async def run_agent(
     query: str,
     document_namespace: str = "user_documents",
 ) -> dict:
+    input_error = validate_agent_input(query)
+    if input_error:
+        if input_error == "Unsafe query detected.":
+            answer = UNSAFE_REQUEST_MESSAGE
+        else:
+            answer = INVALID_REQUEST_MESSAGE.format(input_error)
+        await _save_exchange(user_id, query, answer)
+        return {"answer": answer}
+
     cached_answer = await get_cached_answer(
         user_id=user_id,
         query=query,
         document_namespace=document_namespace,
     )
     if cached_answer is not None:
-        await create_message(Message(user_id=user_id, role="user", content=query))
-        await create_message(Message(user_id=user_id, role="assistant", content=cached_answer))
+        if validate_agent_output(cached_answer):
+            await _save_exchange(user_id, query, INVALID_RESPONSE_MESSAGE)
+            return {"answer": INVALID_RESPONSE_MESSAGE}
+
+        await _save_exchange(user_id, query, cached_answer)
         return {"answer": cached_answer}
 
     previous_messages = (
@@ -77,30 +109,20 @@ async def run_agent(
         result["messages"][-1].content
     )
 
+    output_error = validate_agent_output(final_answer)
+    if output_error:
+        final_answer = INVALID_RESPONSE_MESSAGE
 
 
-    await create_message(
-        Message(
+    await _save_exchange(user_id, query, final_answer)
+
+    if output_error is None:
+        await set_cached_answer(
             user_id=user_id,
-            role="user",
-            content=query,
+            query=query,
+            answer=final_answer,
+            document_namespace=document_namespace,
         )
-    )
-
-    await create_message(
-        Message(
-            user_id=user_id,
-            role="assistant",
-            content=final_answer,
-        )
-    )
-
-    await set_cached_answer(
-        user_id=user_id,
-        query=query,
-        answer=final_answer,
-        document_namespace=document_namespace,
-    )
 
     return {
         "answer": final_answer,

@@ -4,6 +4,7 @@ from backend.guardrails.output_filter import (
 
 from backend.guardrails.validators import (
     IterationGuard,
+    check_response_safety,
     validate_input,
 )
 
@@ -22,7 +23,14 @@ def validate_agent_output(
     answer: str,
 ):
 
-    return validate_output(answer)
+    validation_error = validate_output(answer)
+    if validation_error:
+        return validation_error
+
+    if not check_response_safety(answer):
+        return "Unsafe response detected."
+
+    return None
 
 
 def validate_iterations(

@@ -255,15 +255,13 @@ MongoDB stores document metadata
 
 ## Guardrails
 
-**Input validation** — blocks queries that are:
-- Off-topic or harmful
-- Attempting prompt injection
-- Empty or malformed
+**Input validation** — checks for empty or oversized queries and uses the Groq guard model
+to reject unsafe requests and attempts to override instructions.
 
-**Output filter** — ensures:
-- Response is grounded in retrieved context
-- No hallucinated sources
-- Agent did not exceed iteration limit silently
+**Output validation** — checks that the response is non-empty and within the length limit,
+then asks the Groq guard model to screen it for unsafe assistance. Rejected requests and
+responses receive a safe fallback message. This check is a safety filter; it does not
+guarantee factual grounding or enforce an agent iteration limit.
 
 ---
 
