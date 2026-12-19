@@ -1,7 +1,9 @@
+import asyncio
 from typing import List
 
 from backend.db.mongo import db
 from backend.models.document import Document
+from backend.storage.s3 import delete_object
 
 
 async def create_document(
@@ -53,8 +55,19 @@ async def delete_document(
 
     collection = db["documents"]
 
-    result = await collection.delete_one(
+    document = await collection.find_one(
         {"document_id": document_id}
+    )
+
+    if document is None:
+        return False
+
+    s3_key = document.get("s3_key")
+    if s3_key:
+        await asyncio.to_thread(delete_object, s3_key)
+
+    result = await collection.delete_one(
+        {"_id": document["_id"]}
     )
 
     return result.deleted_count > 0

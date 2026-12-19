@@ -12,6 +12,8 @@ class Document(BaseModel):
 
     vector_count: int
 
+    s3_key: str | None = None
+
     created_at: datetime = Field(
         default_factory=lambda: datetime.now(UTC)
     )

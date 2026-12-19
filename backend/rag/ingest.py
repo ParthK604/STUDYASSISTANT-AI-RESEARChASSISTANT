@@ -35,6 +35,7 @@ class IngestionService:
         self,
         file_path: str,
         user_id: str = "default_user",
+        document_id: str | None = None,
     ) -> dict:
 
         # Step 1
@@ -47,7 +48,7 @@ class IngestionService:
         embeddings = self.embedding_service.embed_documents(chunks)
 
         # Step 4
-        document_id = uuid.uuid4().hex
+        document_id = document_id or uuid.uuid4().hex
 
         uploaded = self.vector_store.upsert_documents(
             chunks=chunks,

@@ -4,6 +4,7 @@ uvicorn
 python-dotenv
 python-multipart
 pydantic
+boto3>=1.45.1
 
 
 langgraph

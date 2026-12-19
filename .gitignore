@@ -4,6 +4,7 @@ backend/__pycache__/
 *.pyc
 
 # Env files
+.env
 backend/.env
 frontend/.env.local
 

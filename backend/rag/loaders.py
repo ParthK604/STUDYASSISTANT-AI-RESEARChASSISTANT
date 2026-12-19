@@ -76,7 +76,6 @@ def load_document(file_path: str) -> list[Document]:
         doc.metadata.update(
             {
                 "source_file": path.name,
-                "source_path": str(path),
                 "file_type": extension[1:].upper(),
                 "extension": extension,
             }

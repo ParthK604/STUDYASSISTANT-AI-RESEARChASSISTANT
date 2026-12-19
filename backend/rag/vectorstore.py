@@ -53,7 +53,6 @@ class PineconeService:
                 "user_id": user_id,
                 "document_id": document_id,
                 "source_file": doc.metadata.get("source_file", ""),
-                "source_path": doc.metadata.get("source_path", ""),
                 "file_type": doc.metadata.get("file_type", ""),
                 "extension": doc.metadata.get("extension", ""),
                 "page": doc.metadata.get("page", 0),
